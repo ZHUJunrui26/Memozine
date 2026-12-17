@@ -164,106 +164,116 @@
       .mag h2 { font-size: 34pt; }
       .mag p { font-size: 13pt; }
     }
-  .mag[data-scene] {
-  color: var(--scene-ink);
-  background: var(--scene-bg);
-  padding-bottom: 72px;
-}
-
-.mag[data-scene] .caption { color: var(--scene-ink); }
-.mag[data-scene] h2 { padding-right: 40px; }
-
-.scene-sticker {
-  position: absolute;
-  top: 21px;
-  right: 21px;
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border: 2px solid currentColor;
-  border-radius: 40% 50% 42% 48%;
-  transform: rotate(12deg);
-  background: var(--scene-accent);
-  color: #172a29;
-  font: bold 1.8rem Georgia, serif;
-  pointer-events: none;
-}
-
-.scene-lettering {
-  position: absolute;
-  right: 27px;
-  bottom: 21px;
-  transform: rotate(-5deg);
-  font: italic 700 clamp(1.05rem, 3vw, 1.7rem) Georgia, serif;
-  color: var(--scene-ink);
-  pointer-events: none;
-}
-
-.mag[data-scene="ocean"] {
-  --scene-bg: linear-gradient(155deg, #d9f5ee, #91c9d0);
-  --scene-ink: #123a48;
-  --scene-accent: #dfffab;
-}
-
-.mag[data-scene="ocean"] figure {
-  margin-left: -14px;
-  margin-right: 5px;
-}
-
-.mag[data-scene="ocean"] figure img {
-  aspect-ratio: 1.85;
-  border-radius: 3px 28px 3px 3px;
-}
-
-.mag[data-scene="city"] {
-  --scene-bg: #25303b;
-  --scene-ink: #fff3df;
-  --scene-accent: #ffd79b;
-}
-
-.mag[data-scene="city"] h2 {
-  font-family: system-ui, sans-serif;
-  font-weight: 850;
-  letter-spacing: -0.045em;
-}
-
-@media print, (min-width: 701px) {
-  .mag[data-scene="city"] {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    align-content: start;
-  }
-  .mag[data-scene="city"] h2,
-  .mag[data-scene="city"] .kicker { grid-column: 1 / -1; }
-  .mag[data-scene="city"] figure img { aspect-ratio: 0.95; }
-}
-
-.mag[data-scene="outdoors"] {
-  --scene-bg: #e1e8cd;
-  --scene-ink: #253a2b;
-  --scene-accent: #f0d37f;
-}
-
-.mag[data-scene="outdoors"] figure {
-  margin: 7px 9px 10px;
-  padding: 10px;
-  background: #fffaf0;
-  transform: rotate(-2deg);
-  box-shadow: 0 7px 16px #23301d30;
-}
-
-.mag[data-scene="postcard"] {
-  --scene-bg: #f5e3cd;
-  --scene-ink: #50382f;
-  --scene-accent: #eca689;
-}
-
-.mag[data-scene="postcard"] figure {
-  border-left: 7px solid #bc674f;
-  padding-left: 11px;
-}
-  </style>
+      .mag[data-scene] {
+      isolation: isolate;
+      min-height: 680px;
+      overflow: hidden;
+      padding: clamp(24px, 5.5vw, 48px);
+      padding-bottom: 62px;
+      color: var(--edition-ink);
+      background: var(--edition-paper);
+      border: 0;
+      gap: 14px;
+    }
+    .mag[data-scene] h2 {
+      position: relative;
+      z-index: 1;
+      max-width: 90%;
+      font: 900 clamp(2rem, 7vw, 4rem)/.97 Georgia, serif;
+      letter-spacing: -.055em;
+    }
+    .mag[data-scene] figure, .mag[data-scene] .story-copy { position: relative; z-index: 1; }
+    .mag[data-scene] figure img { aspect-ratio: 1.64; }
+    .mag[data-scene] .caption { color: inherit; font-weight: 650; }
+    .mag[data-scene] .kicker { font-family: ui-monospace, monospace; }
+    .edition-stamp {
+      position: absolute;
+      right: 4%;
+      top: 4%;
+      z-index: 2;
+      width: 62px;
+      height: 62px;
+      display: grid;
+      place-items: center;
+      border: 2px solid #25312b;
+      border-radius: 17px 25px 18px 26px;
+      color: #202a23;
+      background: var(--edition-sticker);
+      transform: rotate(12deg);
+      box-shadow: 3px 4px 0 #101a2150;
+      font-size: 1.75rem;
+      pointer-events: none;
+    }
+    .edition-lettering {
+      position: absolute;
+      right: 5%;
+      bottom: 20px;
+      z-index: 1;
+      font: italic 700 clamp(1.05rem, 4vw, 1.8rem)/1 Georgia, serif;
+      color: var(--edition-ink);
+      transform: rotate(-5deg);
+      pointer-events: none;
+    }
+    .mag[data-scene="ocean"] {
+      --edition-paper: radial-gradient(ellipse at 100% 0%, #f2ffac, transparent 42%), linear-gradient(140deg, #cbffe7, #57becd 85%);
+      --edition-ink: #08344b;
+      --edition-sticker: #e9ff83;
+    }
+    .mag[data-scene="ocean"] figure { margin-left: -7%; margin-right: 3%; }
+    .mag[data-scene="ocean"] figure img { border-radius: 0 40% 4% 0; }
+    .mag[data-scene="ocean"] .caption { margin-left: 8%; }
+    .mag[data-scene="city"] {
+      --edition-paper: repeating-linear-gradient(90deg, #111b2c, #111b2c 23px, #162238 24px, #111b2c 25px);
+      --edition-ink: #ffedd2;
+      --edition-sticker: #ffb461;
+    }
+    .mag[data-scene="city"] h2 {
+      font-family: system-ui, sans-serif;
+      text-transform: uppercase;
+      color: #ffc771;
+      font-size: clamp(1.8rem, 5vw, 3.55rem);
+    }
+    .mag[data-scene="city"] figure {
+      border-top: 5px solid #ffbb65;
+      border-left: 5px solid #ffbb65;
+      padding: 8px 0 0 8px;
+      margin-right: 9%;
+    }
+    .mag[data-scene="city"] figure img { aspect-ratio: 1.44; }
+    .mag[data-scene="outdoors"] {
+      --edition-paper: radial-gradient(#60794555 1px, transparent 1px) 0 0 / 11px 11px, #ebefbd;
+      --edition-ink: #283f2c;
+      --edition-sticker: #ffce6f;
+    }
+    .mag[data-scene="outdoors"] figure, .mag[data-scene="postcard"] figure {
+      margin: 5px 12px 9px;
+      padding: 10px;
+      background: #fff9e8;
+      color: #263328;
+      transform: rotate(-3deg);
+      box-shadow: 4px 7px 0 #25312b30;
+    }
+    .mag[data-scene="outdoors"] figure { margin-left: 5%; margin-right: 11%; }
+    .mag[data-scene="postcard"] {
+      --edition-paper: linear-gradient(155deg, #ffd5b6, #f1a0a2);
+      --edition-ink: #542939;
+      --edition-sticker: #fce796;
+    }
+    .mag[data-scene="postcard"] figure { transform: rotate(3deg); }
+    .mag[data-scene] [data-placeholder]:empty::before {
+      content: attr(data-placeholder);
+      opacity: .7;
+    }
+    .mag[data-scene] .story-copy:empty { min-height: 1.25em; }
+    @media print {
+      .mag[data-scene] { padding: 17mm 18mm 24mm; }
+      .mag[data-scene] h2 { font-size: 30pt; }
+      .mag[data-scene] .story-copy { font-size: 12pt; line-height: 1.45; }
+      .mag[data-scene] figure img { max-height: 115mm; }
+      .mag[data-scene="city"] h2 { font-size: 28pt; }
+      .mag[data-scene] .edition-lettering { font-size: 17pt; bottom: 12mm; }
+    }
+</style>
 </head>
 <body>
   <header>
@@ -469,44 +479,50 @@
         ? { record: draft, photoKey: "cover" }
         : { record: draft.stories[index - 1], photoKey: "photo" };
     }
-function pageTheme(record) {
-  const words = [record.title, record.caption, record.body].filter(Boolean).join(" ");
+    const editions = {
+      ocean: { sticker: "🌊", lettering: "By the water" },
+      city: { sticker: "📷", lettering: "City in focus" },
+      outdoors: { sticker: "🥾", lettering: "Out in the open" },
+      postcard: { sticker: "✉", lettering: "Wish you were here" }
+    };
 
-  if (/\b(ocean|sea|coast|beach|reef|diving|snorkel(?:ing)?|turquoise water|boat|waves)\b/i.test(words)) {
-    return { name: "ocean", sticker: "≈", lettering: "By the water" };
-  }
-  if (/\b(city|street|buildings?|architecture|tower|skyline|bridge|museum|cafe|café)\b/i.test(words)) {
-    return { name: "city", sticker: "▥", lettering: "City scenes" };
-  }
-  if (/\b(mountains?|hills?|forest|woods|trails?|hiking|valley|desert|meadow)\b/i.test(words)) {
-    return { name: "outdoors", sticker: "▲", lettering: "Out in the open" };
-  }
-  return { name: "postcard", sticker: "✦", lettering: "Wish you were here" };
-}
+    function pageTheme(record, index) {
+      const text = [record.title, record.caption, record.body].filter(Boolean).join(" ");
+      if (/\b(city|street|buildings?|architecture|tower|skyline|museum|skyscraper|camera|photographer|café|cafe)\b/i.test(text)) return "city";
+      if (/\b(ocean|sea|coast|beach|reef|diving|snorkeling|waterfront|turquoise|boat|waves)\b/i.test(text)) return "ocean";
+      if (/\b(mountains?|hills?|forest|woods|trails?|hiking|valley|desert|meadow)\b/i.test(text)) return "outdoors";
+      return ["postcard", "outdoors", "city", "ocean"][(index - 1) % 4];
+    }
+
     function makePage(index, editable) {
       const { record, photoKey } = pageData(index);
       const img = image(draftPhotos[record[photoKey]]);
       const title = field("h2", record, "title", "Page title", 64, editable);
       const page = node("article", undefined, index === 0 ? "mag cover" : "mag");
-if (index !== 0) {
-  const theme = pageTheme(record);
-  page.dataset.scene = theme.name;
 
-  const sticker = node("span", theme.sticker, "scene-sticker");
-  const lettering = node("span", theme.lettering, "scene-lettering");
-  sticker.setAttribute("aria-hidden", "true");
-  lettering.setAttribute("aria-hidden", "true");
-  page.append(sticker, lettering);
-}
       if (index === 0) {
         page.append(img, node("p", "MEMOZINE · TRAVEL EDITION", "kicker"), title,
           field("p", record, "subtitle", "Cover subtitle", 120, editable));
-      } else {
-        const figure = node("figure");
-        figure.append(img, field("figcaption", record, "caption", "Photo caption", 120, editable, "caption"));
-        page.append(node("p", "MEMOZINE · TRAVEL STORIES", "kicker"), title, figure,
-          field("p", record, "body", "Story text", 500, editable));
+        return page;
       }
+
+      const scene = pageTheme(record, index);
+      page.dataset.scene = scene;
+      const sticker = node("span", editions[scene].sticker, "edition-stamp");
+      const lettering = node("span", editions[scene].lettering, "edition-lettering");
+      sticker.setAttribute("aria-hidden", "true");
+      lettering.setAttribute("aria-hidden", "true");
+
+      const figure = node("figure");
+      const caption = field("figcaption", record, "caption", "Photo caption", 120, editable, "caption");
+      const body = field("p", record, "body", "Story text", 700, editable, "story-copy");
+      if (editable) {
+        caption.dataset.placeholder = "Click to add a caption";
+        body.dataset.placeholder = "Click to add a memory";
+      }
+      figure.append(img, caption);
+      page.append(sticker, lettering,
+        node("p", "MEMOZINE · FIELD NOTES", "kicker"), title, figure, body);
       return page;
     }
 
