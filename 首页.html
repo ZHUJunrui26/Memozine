@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MemoZine — Travel Magazine Studio</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5efe4;
+      --sheet: #fffcf4;
+      --ink: #23312b;
+      --muted: #54635b;
+      --accent: #a24f36;
+      --line: #d8cdbb;
+      font-family: system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    button, textarea, input, select { font: inherit; }
+    button, select { cursor: pointer; }
+    button:focus-visible, textarea:focus-visible, select:focus-visible,
+    input:focus-visible, [contenteditable]:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 4px;
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+      padding: 18px max(20px, calc((100vw - 1080px) / 2));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand { font: bold 1.7rem Georgia, serif; }
+    #saveState { font-size: .85rem; color: var(--muted); text-align: right; }
+    main { width: min(1080px, calc(100% - 40px)); margin: 48px auto; }
+    .studio {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: clamp(30px, 7vw, 100px);
+    }
+    h1, h2, h3 { font-family: Georgia, serif; line-height: 1.06; }
+    h1 { font-size: clamp(3rem, 7vw, 5.8rem); margin: 0 0 18px; }
+    .intro { color: var(--muted); line-height: 1.6; max-width: 41ch; }
+    .field { display: block; font-weight: 700; margin: 19px 0 7px; }
+    input[type=file], textarea {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--sheet);
+      color: var(--ink);
+    }
+    textarea { resize: vertical; }
+    .actions, .tabs, .thumbs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    button, select {
+      border: 1px solid var(--line);
+      background: var(--sheet);
+      color: var(--ink);
+      border-radius: 5px;
+      padding: 10px 14px;
+    }
+    .primary, [aria-current="true"] { background: var(--ink); color: white; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .small { font-size: .87rem; color: var(--muted); line-height: 1.5; }
+    #status { color: #863b27; }
+    .thumb { width: 65px; height: 55px; object-fit: cover; border-radius: 4px; }
+    .feature {
+      position: relative;
+      min-height: 430px;
+      aspect-ratio: .83;
+      display: flex;
+      align-items: end;
+      padding: 30px;
+      overflow: hidden;
+      background: #40534a;
+      color: white;
+      border: 9px solid var(--sheet);
+      transform: rotate(3deg);
+      box-shadow: 0 18px 45px #2e281b35;
+    }
+    .feature img, .cover > img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .feature::after, .cover::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, #142019ec, transparent 90%);
+      pointer-events: none;
+    }
+    .feature div, .cover > :not(img) { position: relative; z-index: 1; }
+    .feature strong { display: block; font: bold clamp(2.5rem, 6vw, 4.5rem) Georgia, serif; }
+    .editor-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .editor-head h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.4rem); }
+    .editing-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 15px 0; }
+    .mag {
+      width: min(100%, 620px);
+      min-height: 640px;
+      position: relative;
+      margin: 20px auto;
+      padding: clamp(24px, 7vw, 60px);
+      background: var(--sheet);
+      border: 1px solid var(--line);
+      box-shadow: 0 15px 35px #2e281b22;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-wrap: anywhere;
+    }
+    .mag.cover { overflow: hidden; justify-content: end; color: white; background: var(--ink); }
+    .mag h2 { margin: 0; font-size: clamp(2rem, 5vw, 3.8rem); }
+    .mag p, .mag figure { margin: 0; }
+    .mag p { line-height: 1.6; white-space: pre-wrap; }
+    .mag figure img { width: 100%; aspect-ratio: 1.65; object-fit: cover; display: block; }
+    .caption { color: var(--muted); font-size: .86rem; padding-top: 6px; }
+    .kicker { font-size: .74rem; letter-spacing: .14em; font-weight: 750; }
+    [contenteditable]:hover { outline: 1px dashed currentColor; outline-offset: 4px; }
+    #printEdition { display: none; }
+    @media (max-width: 700px) {
+      main { margin-top: 30px; }
+      .studio { grid-template-columns: 1fr; }
+      .feature { min-height: 300px; max-width: 450px; justify-self: center; width: 90%; }
+      .mag { min-height: 540px; }
+    }
+    @page { size: A4; margin: 0; }
+    @media print {
+      body > :not(#printEdition) { display: none !important; }
+      #printEdition { display: block; }
+      .mag {
+        width: 210mm;
+        height: 297mm;
+        margin: 0;
+        border: 0;
+        padding: 22mm;
+        box-shadow: none;
+        break-after: page;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      .mag:last-child { break-after: auto; }
+      .mag h2 { font-size: 34pt; }
+      .mag p { font-size: 13pt; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="brand">MemoZine</span>
+    <span id="saveState" role="status"></span>
+  </header>
+
+  <main>
+    <section id="studio" class="studio">
+      <div>
+        <h1>Make a magazine from your trip.</h1>
+        <p class="intro">Add your photos and a few memories. MemoZine turns them into an illustrated draft you can make your own.</p>
+        <form id="createForm">
+          <label class="field" for="photos">Travel photos</label>
+          <input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+          <p class="small">Up to 12 JPG, PNG, or WebP photos, 20 MB each.</p>
+          <div id="thumbs" class="thumbs"></div>
+
+          <label class="field" for="notes">What do you remember?</label>
+          <textarea id="notes" rows="4" maxlength="4000"
+            placeholder="We ducked into a café when it started raining. On our last evening we walked along the water."></textarea>
+
+          <div class="actions">
+            <button id="generate" class="primary" type="submit">Generate magazine</button>
+            <button id="sample" type="button">Open sample</button>
+          </div>
+          <p id="status" role="status"></p>
+          <p class="small">Generation sends your notes and reduced-size photos to Gemini. Your magazine draft is saved in this browser.</p>
+        </form>
+      </div>
+      <aside class="feature" aria-hidden="true">
+        <img src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=1000&auto=format&fit=crop&q=80" alt="">
+        <div>
+          <span class="kicker">MEMOZINE · SAMPLE EDITION</span>
+          <strong>A Weekend<br>in the Rain</strong>
+        </div>
+      </aside>
+    </section>
+
+    <section id="editor" hidden>
+      <div class="editor-head">
+        <h1>Edit your magazine</h1>
+        <div class="actions">
+          <button id="back" type="button">Back to materials</button>
+          <button id="export" class="primary" type="button">Export PDF</button>
+        </div>
+      </div>
+      <p class="small">Click a title, caption, or paragraph to edit it. Select a page to change its photo.</p>
+      <nav id="pages" class="tabs" aria-label="Magazine pages"></nav>
+      <div class="editing-tools">
+        <label for="replace">Replace photo</label>
+        <select id="replace"></select>
+      </div>
+      <div id="sheet"></div>
+    </section>
+  </main>
+  <div id="printEdition"></div>
+
+  <script type="module">
+    // Paste the deployed Cloudflare Worker address between the quotes.
+    const API_ORIGIN = "";
+
+    const $ = (id) => document.getElementById(id);
+    const samplePhotos = [
+      { name: "Café", src: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=1200&auto=format&fit=crop&q=80" },
+      { name: "Waterfront", src: "https://images.unsplash.com/photo-1514924013411-cbf25faa35bb?w=1200&auto=format&fit=crop&q=80" }
+    ];
+    const sampleDraft = {
+      title: "A Weekend in the Rain",
+      subtitle: "Two moments from a slow weekend",
+      cover: 0,
+      stories: [
+        { title: "A Seat by the Window", photo: 0, caption: "Shelter from the rain.",
+          body: "We ducked into a café when the rain picked up. I remember sitting by the window and watching the street go quiet while our coffee cooled." },
+        { title: "One Last Walk", photo: 1, caption: "Along the water before heading home.",
+          body: "On our last evening we walked along the water. The light was fading and the air felt cooler. We stayed long enough to see the lights come on." }
+      ]
+    };
+
+    let uploaded = [];
+    let draft = null;
+    let draftPhotos = [];
+    let activePage = 0;
+    let busy = false;
+    let loadingPhotos = false;
+    let saveTimer;
+
+    function node(tag, text, className) {
+      const item = document.createElement(tag);
+      if (text !== undefined) item.textContent = text;
+      if (className) item.className = className;
+      return item;
+    }
+
+    function image(photo) {
+      const img = document.createElement("img");
+      img.src = photo.src;
+      img.alt = photo.name;
+      return img;
+    }
+
+    async function resize(source, maximum, quality) {
+      const img = new Image();
+      img.src = source;
+      await img.decode();
+      const scale = Math.min(1, maximum / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const context = canvas.getContext("2d");
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(img, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", quality);
+    }
+
+    const storage = new Promise((resolve, reject) => {
+      const request = indexedDB.open("memozine", 1);
+      request.onupgradeneeded = () => request.result.createObjectStore("drafts");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    storage.catch(() => {});
+
+    function save() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        try {
+          const db = await storage;
+          const transaction = db.transaction("drafts", "readwrite");
+          transaction.objectStore("drafts").put(
+            { draft, draftPhotos, uploaded, notes: $("notes").value }, "current"
+          );
+          transaction.oncomplete = () => { $("saveState").textContent = "Saved in this browser"; };
+          transaction.onabort = () => { $("saveState").textContent = "Draft could not be saved"; };
+        } catch {
+          $("saveState").textContent = "Local storage is unavailable";
+        }
+      }, 150);
+    }
+
+    function renderThumbs() {
+      $("thumbs").replaceChildren(...uploaded.map((photo) => {
+        const img = image(photo);
+        img.className = "thumb";
+        return img;
+      }));
+    }
+
+    $("photos").addEventListener("change", async () => {
+      const files = [...$("photos").files];
+      if (!files.length) return;
+
+      loadingPhotos = true;
+      $("generate").disabled = true;
+      $("status").textContent = "Preparing your photos…";
+      const next = [];
+      let skipped = Math.max(0, files.length - 12);
+
+      for (const file of files.slice(0, 12)) {
+        if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 20_000_000) {
+          skipped++;
+          continue;
+        }
+        const url = URL.createObjectURL(file);
+        try {
+          next.push({ name: file.name, src: await resize(url, 2200, 0.88) });
+        } catch {
+          skipped++;
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      uploaded = next;
+      renderThumbs();
+      save();
+      $("status").textContent = skipped ? `${skipped} photo(s) could not be added. Check the format, size, and photo limit.` : "";
+      $("photos").value = "";
+      loadingPhotos = false;
+      $("generate").disabled = busy;
+    });
+
+    $("notes").addEventListener("input", save);
+
+    function field(tag, record, key, label, limit, editable, className) {
+      const item = node(tag, record[key], className);
+      if (editable) {
+        item.contentEditable = "plaintext-only";
+        item.setAttribute("aria-label", label);
+        item.addEventListener("input", () => {
+          const text = item.innerText;
+          record[key] = text.slice(0, limit);
+          if (text.length > limit) item.textContent = record[key];
+          save();
+        });
+      }
+      return item;
+    }
+
+    function pageData(index) {
+      return index === 0
+        ? { record: draft, photoKey: "cover" }
+        : { record: draft.stories[index - 1], photoKey: "photo" };
+    }
+
+    function makePage(index, editable) {
+      const { record, photoKey } = pageData(index);
+      const img = image(draftPhotos[record[photoKey]]);
+      const title = field("h2", record, "title", "Page title", 64, editable);
+      const page = node("article", undefined, index === 0 ? "mag cover" : "mag");
+
+      if (index === 0) {
+        page.append(img, node("p", "MEMOZINE · TRAVEL EDITION", "kicker"), title,
+          field("p", record, "subtitle", "Cover subtitle", 120, editable));
+      } else {
+        const figure = node("figure");
+        figure.append(img, field("figcaption", record, "caption", "Photo caption", 120, editable, "caption"));
+        page.append(node("p", "MEMOZINE · TRAVEL STORIES", "kicker"), title, figure,
+          field("p", record, "body", "Story text", 500, editable));
+      }
+      return page;
+    }
+
+    function renderEditor() {
+      const labels = ["Cover", ...draft.stories.map((_, i) => `Page ${i + 1}`)];
+      $("pages").replaceChildren(...labels.map((label, index) => {
+        const button = node("button", label);
+        button.type = "button";
+        if (index === activePage) button.setAttribute("aria-current", "true");
+        button.addEventListener("click", () => {
+          activePage = index;
+          renderEditor();
+          $("pages").children[index].focus();
+        });
+        return button;
+      }));
+
+      const { record, photoKey } = pageData(activePage);
+      $("replace").replaceChildren(...draftPhotos.map((photo, index) => {
+        const option = node("option", photo.name);
+        option.value = String(index);
+        return option;
+      }));
+      $("replace").value = String(record[photoKey]);
+      $("sheet").replaceChildren(makePage(activePage, true));
+    }
+
+    $("replace").addEventListener("change", () => {
+      const { record, photoKey } = pageData(activePage);
+      record[photoKey] = Number($("replace").value);
+      $("sheet").replaceChildren(makePage(activePage, true));
+      save();
+    });
+
+    function openEditor() {
+      activePage = 0;
+      $("studio").hidden = true;
+      $("editor").hidden = false;
+      renderEditor();
+      window.scrollTo(0, 0);
+    }
+
+    function openDraft(result, photos) {
+      draft = result;
+      draftPhotos = [...photos];
+      openEditor();
+      save();
+    }
+
+    $("sample").addEventListener("click", () => {
+      if (draft && !confirm("Replace your current draft with the sample magazine?")) return;
+      openDraft(structuredClone(sampleDraft), samplePhotos);
+    });
+
+    $("back").addEventListener("click", () => {
+      $("editor").hidden = true;
+      $("studio").hidden = false;
+    });
+
+    $("createForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (busy || loadingPhotos) return;
+      const notes = $("notes").value.trim();
+
+      if (!uploaded.length || !notes) {
+        $("status").textContent = "Add at least one photo and a few travel notes.";
+        return;
+      }
+      if (!API_ORIGIN) {
+        $("status").textContent = "Live generation is not connected yet. Open the sample to explore the editor.";
+        return;
+      }
+      if (draft && !confirm("Replace the current magazine with a new draft?")) return;
+
+      busy = true;
+      $("generate").disabled = true;
+      $("sample").disabled = true;
+      $("photos").disabled = true;
+      $("status").textContent = "Writing your stories and choosing photos…";
+      const photos = [...uploaded];
+
+      try {
+        const thumbnails = await Promise.all(photos.map((photo) => resize(photo.src, 448, 0.72)));
+        const response = await fetch(new URL("/generate", API_ORIGIN), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ notes, thumbnails }),
+          signal: AbortSignal.timeout(60000)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Generation failed.");
+        openDraft(result, photos);
+        $("status").textContent = "";
+      } catch (error) {
+        $("status").textContent = error.name === "TimeoutError"
+          ? "Generation timed out. Please try again."
+          : error.message;
+      } finally {
+        busy = false;
+        $("generate").disabled = false;
+        $("sample").disabled = false;
+        $("photos").disabled = false;
+      }
+    });
+
+    $("export").addEventListener("click", async () => {
+      const edition = $("printEdition");
+      const button = $("export");
+      button.disabled = true;
+      edition.replaceChildren(...Array.from({ length: draft.stories.length + 1 },
+        (_, index) => makePage(index, false)));
+      const originalTitle = document.title;
+      document.title = draft.title.trim() || "MemoZine";
+      const cleanup = () => {
+        edition.replaceChildren();
+        document.title = originalTitle;
+        button.disabled = false;
+      };
+
+      try {
+        await Promise.all([...edition.querySelectorAll("img")].map((img) => img.decode()));
+        window.addEventListener("afterprint", cleanup, { once: true });
+        window.print();
+      } catch {
+        cleanup();
+        alert("A magazine photo could not be loaded. Replace it or try again.");
+      }
+    });
+
+    try {
+      const db = await storage;
+      const request = db.transaction("drafts").objectStore("drafts").get("current");
+      request.onsuccess = () => {
+        if (!request.result) return;
+        ({ draft, draftPhotos, uploaded } = request.result);
+        $("notes").value = request.result.notes;
+        renderThumbs();
+        $("saveState").textContent = "Saved in this browser";
+        if (draft) openEditor();
+      };
+    } catch {
+      $("saveState").textContent = "Local storage is unavailable";
+    }
+  </script>
+</body>
+</html>
