@@ -164,6 +164,105 @@
       .mag h2 { font-size: 34pt; }
       .mag p { font-size: 13pt; }
     }
+  .mag[data-scene] {
+  color: var(--scene-ink);
+  background: var(--scene-bg);
+  padding-bottom: 72px;
+}
+
+.mag[data-scene] .caption { color: var(--scene-ink); }
+.mag[data-scene] h2 { padding-right: 40px; }
+
+.scene-sticker {
+  position: absolute;
+  top: 21px;
+  right: 21px;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 2px solid currentColor;
+  border-radius: 40% 50% 42% 48%;
+  transform: rotate(12deg);
+  background: var(--scene-accent);
+  color: #172a29;
+  font: bold 1.8rem Georgia, serif;
+  pointer-events: none;
+}
+
+.scene-lettering {
+  position: absolute;
+  right: 27px;
+  bottom: 21px;
+  transform: rotate(-5deg);
+  font: italic 700 clamp(1.05rem, 3vw, 1.7rem) Georgia, serif;
+  color: var(--scene-ink);
+  pointer-events: none;
+}
+
+.mag[data-scene="ocean"] {
+  --scene-bg: linear-gradient(155deg, #d9f5ee, #91c9d0);
+  --scene-ink: #123a48;
+  --scene-accent: #dfffab;
+}
+
+.mag[data-scene="ocean"] figure {
+  margin-left: -14px;
+  margin-right: 5px;
+}
+
+.mag[data-scene="ocean"] figure img {
+  aspect-ratio: 1.85;
+  border-radius: 3px 28px 3px 3px;
+}
+
+.mag[data-scene="city"] {
+  --scene-bg: #25303b;
+  --scene-ink: #fff3df;
+  --scene-accent: #ffd79b;
+}
+
+.mag[data-scene="city"] h2 {
+  font-family: system-ui, sans-serif;
+  font-weight: 850;
+  letter-spacing: -0.045em;
+}
+
+@media print, (min-width: 701px) {
+  .mag[data-scene="city"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-content: start;
+  }
+  .mag[data-scene="city"] h2,
+  .mag[data-scene="city"] .kicker { grid-column: 1 / -1; }
+  .mag[data-scene="city"] figure img { aspect-ratio: 0.95; }
+}
+
+.mag[data-scene="outdoors"] {
+  --scene-bg: #e1e8cd;
+  --scene-ink: #253a2b;
+  --scene-accent: #f0d37f;
+}
+
+.mag[data-scene="outdoors"] figure {
+  margin: 7px 9px 10px;
+  padding: 10px;
+  background: #fffaf0;
+  transform: rotate(-2deg);
+  box-shadow: 0 7px 16px #23301d30;
+}
+
+.mag[data-scene="postcard"] {
+  --scene-bg: #f5e3cd;
+  --scene-ink: #50382f;
+  --scene-accent: #eca689;
+}
+
+.mag[data-scene="postcard"] figure {
+  border-left: 7px solid #bc674f;
+  padding-left: 11px;
+}
   </style>
 </head>
 <body>
@@ -370,13 +469,35 @@
         ? { record: draft, photoKey: "cover" }
         : { record: draft.stories[index - 1], photoKey: "photo" };
     }
+function pageTheme(record) {
+  const words = [record.title, record.caption, record.body].filter(Boolean).join(" ");
 
+  if (/\b(ocean|sea|coast|beach|reef|diving|snorkel(?:ing)?|turquoise water|boat|waves)\b/i.test(words)) {
+    return { name: "ocean", sticker: "≈", lettering: "By the water" };
+  }
+  if (/\b(city|street|buildings?|architecture|tower|skyline|bridge|museum|cafe|café)\b/i.test(words)) {
+    return { name: "city", sticker: "▥", lettering: "City scenes" };
+  }
+  if (/\b(mountains?|hills?|forest|woods|trails?|hiking|valley|desert|meadow)\b/i.test(words)) {
+    return { name: "outdoors", sticker: "▲", lettering: "Out in the open" };
+  }
+  return { name: "postcard", sticker: "✦", lettering: "Wish you were here" };
+}
     function makePage(index, editable) {
       const { record, photoKey } = pageData(index);
       const img = image(draftPhotos[record[photoKey]]);
       const title = field("h2", record, "title", "Page title", 64, editable);
       const page = node("article", undefined, index === 0 ? "mag cover" : "mag");
+if (index !== 0) {
+  const theme = pageTheme(record);
+  page.dataset.scene = theme.name;
 
+  const sticker = node("span", theme.sticker, "scene-sticker");
+  const lettering = node("span", theme.lettering, "scene-lettering");
+  sticker.setAttribute("aria-hidden", "true");
+  lettering.setAttribute("aria-hidden", "true");
+  page.append(sticker, lettering);
+}
       if (index === 0) {
         page.append(img, node("p", "MEMOZINE · TRAVEL EDITION", "kicker"), title,
           field("p", record, "subtitle", "Cover subtitle", 120, editable));
